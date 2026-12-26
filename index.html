@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a16">
+<title>استوديو الأغاني</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --brand:#7C5CFF; --brand-2:#5A35E8; --gold:#F5B44F;
+  --bg:#0d0a16; --surface:#181327; --surface-2:#211a34; --stroke:#2c2444;
+  --text:#f3f0fc; --text-2:#a9a2c0; --hint:#7c7595; --danger:#ff6b62; --ok:#3ed598;
+  --radius:20px; --radius-sm:14px;
+}
+[data-theme="light"]{
+  --brand:#6C4BF4; --brand-2:#4A2FD0; --gold:#D98A10;
+  --bg:#f5f3fb; --surface:#ffffff; --surface-2:#f0edfa; --stroke:#e4dff3;
+  --text:#16122a; --text-2:#6a6383; --hint:#9a94af; --danger:#d8443c; --ok:#1fa971;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Tajawal","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.5; padding-bottom:84px;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;font-weight:800}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px}
+.hdr{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(150deg,var(--brand) 0%,var(--brand-2) 100%);
+  padding:calc(14px + env(safe-area-inset-top)) 18px 18px;
+  border-radius:0 0 26px 26px; color:#fff;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);
+}
+.hdr .titles{flex:1;min-width:0}
+.hdr h1{font-size:22px;letter-spacing:-.3px}
+.hdr p{margin:2px 0 0;font-size:12px;color:#ddd2ff}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.icon-btn svg{width:22px;height:22px;fill:#fff}
+.wrap{padding:16px 16px 8px;max-width:640px;margin:0 auto}
+.card{
+  background:var(--surface);border:1px solid var(--stroke);border-radius:var(--radius);
+  padding:16px;margin-bottom:12px;
+}
+.card.tight{padding:14px}
+.card h2{font-size:17px;margin-bottom:4px}
+.card .sub{color:var(--text-2);font-size:12.5px;margin:0 0 10px}
+.label{font-size:12.5px;color:var(--text-2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{
+  padding:8px 14px;border-radius:999px;background:var(--surface-2);color:var(--text);
+  border:1px solid transparent;font-size:13.5px;transition:.15s;
+}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chip:active{transform:scale(.97)}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+input[type=text],textarea,.field{
+  width:100%;background:var(--surface-2);border:1px solid var(--stroke);color:var(--text);
+  border-radius:var(--radius-sm);padding:12px 14px;outline:none;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--brand)}
+textarea{resize:vertical;line-height:1.9}
+input[type=range]{width:100%;accent-color:var(--brand);height:32px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--brand);color:#fff;border-radius:16px;padding:15px 18px;
+  font-weight:800;font-size:15px;width:100%;
+}
+.btn.ghost{background:var(--surface-2);color:var(--brand);border:1px solid var(--stroke)}
+.btn.small{padding:11px 14px;font-size:13.5px;border-radius:14px;width:auto}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+  background:var(--surface);border:1px solid var(--stroke);border-radius:var(--radius);
+  padding:15px;display:flex;flex-direction:column;gap:6px;
+}
+.tile .ic{width:38px;height:38px;border-radius:50%;background:rgba(124,92,255,.14);display:grid;place-items:center}
+.tile .ic svg{width:20px;height:20px;fill:var(--brand)}
+.tile b{font-size:15px}
+.tile span{font-size:11.5px;color:var(--text-2)}
+.hero{
+  background:linear-gradient(140deg,var(--brand) 0%,var(--brand-2) 100%);
+  border-radius:var(--radius);padding:18px;color:#fff;display:flex;align-items:center;gap:14px;
+  margin-bottom:12px;
+}
+.hero h2{font-size:19px}
+.hero p{margin:4px 0 0;font-size:12.5px;color:#e6dcff}
+.hero .ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:0 0 auto}
+.hero .ic svg{width:24px;height:24px;fill:#fff}
+.code{
+  background:var(--surface-2);border:1px solid var(--stroke);border-radius:var(--radius-sm);
+  padding:12px 14px;font-size:13px;line-height:1.7;direction:ltr;text-align:left;
+  white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.code.ar{direction:rtl;text-align:right;font-family:inherit;font-size:14.5px;line-height:1.9;max-height:300px}
+.counter{font-size:11.5px;color:var(--hint);direction:ltr;unicode-bidi:isolate;display:inline-block;flex:0 0 auto}
+.counter.over{color:var(--danger)}
+.pill{display:inline-block;background:rgba(124,92,255,.16);color:var(--brand);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700}
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(14px);border-top:1px solid var(--stroke);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--hint);padding:6px 2px;border-radius:12px}
+.nav button svg{width:22px;height:22px;fill:currentColor}
+.nav button.on{color:var(--brand)}
+.view{display:none}
+.view.on{display:block}
+.seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:11px;font-size:13px;color:var(--text-2);font-weight:700}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.stat{background:var(--surface-2);border-radius:var(--radius-sm);padding:11px 12px}
+.stat b{display:block;font-size:15px;margin-top:2px}
+.stat span{font-size:11.5px;color:var(--text-2)}
+.tags{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tags::-webkit-scrollbar{display:none}
+.tag{white-space:nowrap;background:var(--surface-2);border:1px solid var(--stroke);border-radius:999px;padding:6px 11px;font-size:12px;direction:ltr;color:var(--text)}
+.tag:active{background:var(--brand);color:#fff}
+.list-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--stroke);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.list-item .meta{flex:1;min-width:0}
+.list-item b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item small{color:var(--text-2);font-size:11.5px}
+.empty{text-align:center;color:var(--text-2);padding:36px 16px;font-size:13.5px}
+.hint{font-size:11.5px;color:var(--hint);margin-top:6px}
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:#1c1730;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:60;border:1px solid #3a3059;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.section-title{font-size:13px;font-weight:800;color:var(--text-2);margin:18px 4px 10px}
+.sect-row{display:flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin-top:6px}
+.sect-row span{flex:1;font-size:13.5px}
+.sect-row button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
+.sect-row button svg{width:16px;height:16px;fill:currentColor}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="titles">
+    <h1 id="hdrTitle">استوديو الأغاني</h1>
+    <p id="hdrSub">جهّز أغنيتك كاملة… والصقها في Suno أو Udio</p>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A6.4 6.4 0 0 1 12 3z"/></svg>
+  </button>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ BUILD ============ -->
+  <section class="view on" id="view-build">
+    <div class="card">
+      <div class="label">اسم الأغنية</div>
+      <input type="text" id="songTitle" placeholder="مثال: متحصن" style="margin-top:8px">
+    </div>
+
+    <div class="card">
+      <h2>نوع الأغنية</h2>
+      <div class="chips" id="chipsGenre"></div>
+    </div>
+
+    <div class="card">
+      <h2>اللهجة</h2>
+      <div class="chips" id="chipsDialect"></div>
+    </div>
+
+    <div class="card">
+      <h2>المزاج</h2>
+      <div class="chips" id="chipsMood"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>السرعة</h2><span class="pill" id="tempoLabel">96 BPM</span></div>
+      <input type="range" id="bpm" min="60" max="180" step="1" value="96">
+      <div class="row between hint"><span>٦٠ بطيء</span><span>١٨٠ سريع</span></div>
+    </div>
+
+    <div class="card">
+      <h2>الآلات</h2>
+      <p class="sub">اختار من ٢ لـ٥ آلات — أكتر من كده بيلخبط الميكس</p>
+      <div class="chips" id="chipsInst"></div>
+    </div>
+
+    <div class="card">
+      <h2>نوع الصوت</h2>
+      <div class="chips" id="chipsVocal"></div>
+    </div>
+
+    <div class="card">
+      <h2>المدة</h2>
+      <div class="chips" id="chipsDur"></div>
+    </div>
+
+    <div class="card">
+      <h2>هيكل الأغنية</h2>
+      <p class="sub">الترتيب اللي الأغنية هتمشي عليه</p>
+      <div id="structure"></div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn ghost small" id="btnSuggest" style="flex:1">هيكل مقترح</button>
+        <button class="btn ghost small" id="btnAddSect" style="flex:1">أضف مقطع</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>الكلمات</h2><span class="counter" id="lyrCounter">0 حرف</span></div>
+      <p class="sub">اكتب كلماتك، أو اضغط تاج من الشريط يتحط في مكان المؤشر</p>
+      <div class="tags" id="tagBar"></div>
+      <textarea id="lyrics" rows="12" placeholder="[Verse 1]&#10;اكتب هنا…" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn ghost small" id="btnScaffold" style="flex:1">هيكل جاهز</button>
+        <button class="btn ghost small" id="btnApply" style="flex:1">طبّق الهيكل</button>
+        <button class="btn ghost small" id="btnClean" style="flex:1">رتّب التاجز</button>
+      </div>
+    </div>
+
+    <button class="btn" id="btnResult">جهّز الأغنية</button>
+    <div style="height:12px"></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="view" id="view-result">
+    <div style="margin-bottom:12px">
+      <h2 id="resTitle" style="font-size:20px;margin-bottom:6px"></h2>
+      <span class="pill" id="resSummary" style="font-size:11px"></span>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>برومبت الستايل</h2><span class="counter" id="styleCounter"></span></div>
+      <p class="sub">الصقه في خانة Styles في Suno أو خانة الـprompt في Udio</p>
+      <div class="code" id="styleOut"></div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn ghost small" id="btnCopyStyle" style="flex:1">نسخ البرومبت</button>
+        <button class="btn ghost small" id="btnEditStyle" style="flex:1">تعديل</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>الكلمات بالتاجز</h2><span class="counter" id="lyrOutCounter"></span></div>
+      <p class="sub">الصقها في خانة Lyrics في Suno أو Lyrics Editor في Udio</p>
+      <div class="code ar" id="lyricsOut"></div>
+      <button class="btn ghost small" id="btnCopyLyrics" style="margin-top:10px;width:100%">نسخ الكلمات</button>
+    </div>
+
+    <div class="grid2">
+      <button class="btn" id="btnSuno">افتح Suno</button>
+      <button class="btn ghost" id="btnUdio">افتح Udio</button>
+    </div>
+
+    <button class="btn" id="btnSave" style="margin-top:10px">حفظ في المكتبة</button>
+
+    <div class="card" style="margin-top:12px">
+      <h2>نصايح سريعة</h2>
+      <p class="sub" style="margin-bottom:0">
+        • شيل Variety لـ Off قبل التوليد عشان Suno يمشي على الستايل بالظبط.<br>
+        • لو النتيجة مش عاجبتك غيّر كلمة واحدة في البرومبت بدل ما تعيد من الأول.<br>
+        • الـBPM في Suno تقريبي — الوصف اللي جنبه هو اللي بيفرق.
+      </p>
+    </div>
+    <button class="btn ghost" id="btnBackBuild">رجوع للتعديل</button>
+    <div style="height:12px"></div>
+  </section>
+
+  <!-- ============ PRESETS ============ -->
+  <section class="view" id="view-presets">
+    <p class="sub" style="margin:0 4px 12px">اختار ستايل جاهز وابدأ منه</p>
+    <div id="presetList"></div>
+  </section>
+
+  <!-- ============ LIBRARY ============ -->
+  <section class="view" id="view-library">
+    <div id="libraryList"></div>
+  </section>
+
+  <!-- ============ ANALYZE ============ -->
+  <section class="view" id="view-analyze">
+    <div class="card">
+      <h2>حلّل ملف صوت من الموبايل</h2>
+      <p class="sub">التطبيق يقرأ الملف على جهازك ويطلع الـBPM والطاقة والسطوع والمدة، ويجهّز وصف ستايل بالإنجليزي.</p>
+      <input type="file" id="audioFile" accept="audio/*" style="display:none">
+      <button class="btn ghost" id="btnPick">اختار ملف صوتي</button>
+      <div id="analyzeStatus" class="hint"></div>
+      <div id="analyzeStats" style="display:none;margin-top:12px">
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><span>السرعة</span><b id="stBpm">—</b></div>
+          <div class="stat"><span>المدة</span><b id="stDur">—</b></div>
+          <div class="stat"><span>الطاقة</span><b id="stEnergy">—</b></div>
+          <div class="stat"><span>السطوع</span><b id="stBright">—</b></div>
+        </div>
+        <div class="label" style="margin-top:14px">وصف الستايل الجاهز</div>
+        <textarea id="analyzePrompt" rows="4" style="margin-top:6px;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button class="btn ghost small" id="btnCopyAn" style="flex:1">نسخ</button>
+          <button class="btn small" id="btnSaveAn" style="flex:1">احفظه كبريسِت</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>عندي لينك بس</h2>
+      <p class="sub">التطبيق مبيحمّلش من يوتيوب أو ساوندكلاود. احفظ اللينك، واطلب التحليل من أمين AI على تيليجرام، والصق الوصف اللي رجعلك هنا.</p>
+      <input type="text" id="linkInput" placeholder="https://…" dir="ltr" style="text-align:left">
+      <div class="row" style="margin-top:10px;gap:8px;align-items:stretch">
+        <button class="btn ghost small" id="btnSaveLink" style="flex:1">احفظ اللينك</button>
+        <button class="btn small" id="btnAsk" style="flex:1.6;font-size:13px;line-height:1.35">اطلب التحليل<br>من أمين AI</button>
+      </div>
+      <textarea id="pastePrompt" rows="4" placeholder="الصق الوصف اللي رجعلك" style="margin-top:12px;direction:ltr;text-align:left"></textarea>
+      <button class="btn" id="btnSavePasted" style="margin-top:10px">احفظ كبريسِت</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button data-view="build" class="on">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span>أغنية</span>
+  </button>
+  <button data-view="presets">
+    <svg viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zM11.5 9.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5z"/></svg><span>ستايلات</span>
+  </button>
+  <button data-view="library">
+    <svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg><span>مكتبتي</span>
+  </button>
+  <button data-view="analyze">
+    <svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zM11 22h2V2h-2v20zM3 14h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg><span>تحليل</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
