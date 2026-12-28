@@ -65,6 +65,8 @@ def pick_models():
         name = (m.get("name") or "").replace("models/", "")
         if "generateContent" in methods and name:
             names.append(name)
+    bad = ("tts", "image", "embedding", "aqa", "learnlm")
+    names = [n for n in names if not any(b in n for b in bad)]
     flash = [n for n in names if "flash" in n and "thinking" not in n]
     others = [n for n in names if n not in flash]
     ordered = flash + others
@@ -97,6 +99,7 @@ def main():
         save_error("ListModels رجعت من غير أي موديل بيدعم generateContent")
     errs = []
     for m in models:
+      for attempt in range(3):
         try:
             body = {
                 "systemInstruction": {"parts": [{"text": SYSTEM}]},
@@ -122,10 +125,15 @@ def main():
             print("OK", m, len(out["lyrics"]))
             return
         except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", "ignore")[:200]
-            errs.append(f"{m} -> HTTP {e.code}: {body}")
+            body = e.read().decode("utf-8", "ignore")[:160]
+            errs.append(f"{m}#{attempt+1} -> HTTP {e.code}: {body}")
+            if e.code in (503, 429) and attempt < 2:
+                time.sleep(6)
+                continue
+            break
         except Exception as e:
-            errs.append(f"{m} -> {type(e).__name__}: {e}")
+            errs.append(f"{m}#{attempt+1} -> {type(e).__name__}: {e}")
+            break
     save_error(" | ".join(errs) or "كل الموديلات فشلت")
 
 
