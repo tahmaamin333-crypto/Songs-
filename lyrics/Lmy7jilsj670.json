@@ -1,0 +1,4 @@
+{
+  "job": "Lmy7jilsj670",
+  "error": "gemini-2.5-flash-preview-tts -> HTTP 400: {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The requested combination of response modalities (TEXT) is not supported by the model. models/gemini-2.5-flash-preview-tts accepts the following combina | gemini-flash-latest -> HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n | gemini-flash-lite-latest -> HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n | gemini-2.5-flash -> HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This"
+}
