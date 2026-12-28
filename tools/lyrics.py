@@ -1,4 +1,4 @@
-"""توليد كلمات أغنية من برومبت — بينادي Gemini وبيحفظ النتيجة في lyrics/<job>.json"""
+"""توليد كلمات أغنية من برومبت — Gemini، مع اختيار الموديل من ListModels الحقيقي"""
 import json, os, sys, time, urllib.error, urllib.request
 
 KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
@@ -8,10 +8,19 @@ STYLE = (os.environ.get("STYLE") or "").strip()
 DIALECT = (os.environ.get("DIALECT") or "مصري").strip()
 MOOD = (os.environ.get("MOOD") or "").strip()
 
-if not KEY:
-    save_error("مفيش GEMINI_API_KEY في الـsecrets")
-if not PROMPT:
-    save_error("مفيش برومبت")
+BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def save_error(msg):
+    try:
+        os.makedirs("lyrics", exist_ok=True)
+        with open(os.path.join("lyrics", JOB + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"job": JOB, "error": str(msg)[:800]}, f, ensure_ascii=False, indent=2)
+        print("ERROR:", str(msg)[:400])
+    except Exception as e:
+        print("SAVE_ERROR_FAILED", e)
+    sys.exit(0)
+
 
 SYSTEM = (
     "أنت كاتب أغاني مصري محترف. بتكتب كلمات أصلية جديدة، مش مقتبسة من أغنية موجودة. "
@@ -35,47 +44,37 @@ ASK = f"""اكتب أغنية كاملة من الفكرة دي: «{PROMPT}»
 ارجع JSON بالشكل ده بالظبط:
 {{"title":"العنوان","lyrics":"الكلمات كلها بالتاجات","note":"اللحن والمقام والتوزيع"}}"""
 
-def save_error(msg):
-    os.makedirs("lyrics", exist_ok=True)
-    with open(os.path.join("lyrics", JOB + ".json"), "w", encoding="utf-8") as f:
-        json.dump({"job": JOB, "error": str(msg)[:400]}, f, ensure_ascii=False, indent=2)
-    print("ERROR:", msg)
-    sys.exit(0)
 
-MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-1.5-flash"]
+def http_json(url, payload=None, timeout=120):
+    data = None
+    headers = {}
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers,
+                                 method="POST" if data else "GET")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 
-def call(model):
-    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
-           + model + ":generateContent?key=" + KEY)
-    body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM}]},
-        "contents": [{"role": "user", "parts": [{"text": ASK}]}],
-        "generationConfig": {
-            "temperature": 1.0,
-            "responseMimeType": "application/json",
-            "maxOutputTokens": 4096,
-        },
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    txt = ""
-    for cand in data.get("candidates", []):
-        for part in cand.get("content", {}).get("parts", []):
-            txt += part.get("text", "")
-    if not txt.strip():
-        raise RuntimeError("رد فاضي من الموديل")
-    return txt, model
+def pick_models():
+    data = http_json(BASE + "/models?key=" + KEY + "&pageSize=200")
+    names = []
+    for m in data.get("models", []):
+        methods = m.get("supportedGenerationMethods") or []
+        name = (m.get("name") or "").replace("models/", "")
+        if "generateContent" in methods and name:
+            names.append(name)
+    flash = [n for n in names if "flash" in n and "thinking" not in n]
+    others = [n for n in names if n not in flash]
+    ordered = flash + others
+    print("MODELS:", ",".join(names)[:600])
+    print("PICKED:", ",".join(ordered[:5]))
+    return ordered[:5]
 
 
 def parse(txt):
-    t = txt.strip()
+    t = (txt or "").strip()
     if t.startswith("```"):
         t = t.split("```")[1]
         if t.startswith("json"):
@@ -88,27 +87,51 @@ def parse(txt):
     }
 
 
-errs = []
-for m in MODELS:
-    try:
-        raw, used = call(m)
-        out = parse(raw)
-        if not out["lyrics"]:
-            raise RuntimeError("كلمات فاضية")
-        out.update({"job": JOB, "prompt": PROMPT, "style": STYLE,
-                    "dialect": DIALECT, "mood": MOOD, "model": used,
-                    "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-        os.makedirs("lyrics", exist_ok=True)
-        with open(os.path.join("lyrics", JOB + ".json"), "w", encoding="utf-8") as f:
-            json.dump(out, f, ensure_ascii=False, indent=2)
-        print("ok", used, len(out["lyrics"]))
-        sys.exit(0)
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "ignore")[:200]
-        errs.append(f"{m} -> HTTP {e.code}: {body}")
-        print("fail", last)
-    except Exception as e:  # noqa: BLE001
-        errs.append(f"{m} -> {e}")
-        print("fail", last)
+def main():
+    if not KEY:
+        save_error("مفيش GEMINI_API_KEY في الـsecrets")
+    if not PROMPT:
+        save_error("مفيش برومبت")
+    models = pick_models()
+    if not models:
+        save_error("ListModels رجعت من غير أي موديل بيدعم generateContent")
+    errs = []
+    for m in models:
+        try:
+            body = {
+                "systemInstruction": {"parts": [{"text": SYSTEM}]},
+                "contents": [{"role": "user", "parts": [{"text": ASK}]}],
+                "generationConfig": {"temperature": 1.0,
+                                     "responseMimeType": "application/json",
+                                     "maxOutputTokens": 4096},
+            }
+            data = http_json(BASE + "/models/" + m + ":generateContent?key=" + KEY, body, 180)
+            txt = ""
+            for cand in data.get("candidates", []):
+                for part in cand.get("content", {}).get("parts", []):
+                    txt += part.get("text", "")
+            out = parse(txt)
+            if not out["lyrics"]:
+                raise RuntimeError("كلمات فاضية")
+            out.update({"job": JOB, "prompt": PROMPT, "style": STYLE,
+                        "dialect": DIALECT, "mood": MOOD, "model": m,
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            os.makedirs("lyrics", exist_ok=True)
+            with open(os.path.join("lyrics", JOB + ".json"), "w", encoding="utf-8") as f:
+                json.dump(out, f, ensure_ascii=False, indent=2)
+            print("OK", m, len(out["lyrics"]))
+            return
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "ignore")[:200]
+            errs.append(f"{m} -> HTTP {e.code}: {body}")
+        except Exception as e:
+            errs.append(f"{m} -> {type(e).__name__}: {e}")
+    save_error(" | ".join(errs) or "كل الموديلات فشلت")
 
-save_error(" | ".join(errs) or "فشل غير معروف")
+
+try:
+    main()
+except SystemExit:
+    raise
+except Exception as exc:
+    save_error(type(exc).__name__ + ": " + str(exc))
