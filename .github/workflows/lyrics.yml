@@ -44,7 +44,7 @@ jobs:
           STYLE: ${{ github.event.inputs.style || github.event.client_payload.style }}
           DIALECT: ${{ github.event.inputs.dialect || github.event.client_payload.dialect }}
           MOOD: ${{ github.event.inputs.mood || github.event.client_payload.mood }}
-        run: python tools/tools
+        run: python tools/lyrics.py
       - name: حفظ النتيجة في الريبو
         if: always()
         run: |
