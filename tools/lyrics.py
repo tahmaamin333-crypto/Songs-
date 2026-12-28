@@ -42,7 +42,7 @@ def save_error(msg):
     print("ERROR:", msg)
     sys.exit(0)
 
-MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-1.5-flash"]
 
 
 def call(model):
@@ -88,7 +88,7 @@ def parse(txt):
     }
 
 
-last = None
+errs = []
 for m in MODELS:
     try:
         raw, used = call(m)
@@ -105,10 +105,10 @@ for m in MODELS:
         sys.exit(0)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "ignore")[:200]
-        last = f"{m} -> HTTP {e.code}: {body}"
+        errs.append(f"{m} -> HTTP {e.code}: {body}")
         print("fail", last)
     except Exception as e:  # noqa: BLE001
-        last = f"{m} -> {e}"
+        errs.append(f"{m} -> {e}")
         print("fail", last)
 
-save_error(last or "فشل غير معروف")
+save_error(" | ".join(errs) or "فشل غير معروف")
