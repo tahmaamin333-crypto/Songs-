@@ -1,0 +1,38 @@
+name: lyrics
+on:
+  repository_dispatch:
+    types: [lyrics]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lyrics
+  cancel-in-progress: false
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: توليد الكلمات من Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JOB: ${{ github.event.client_payload.job }}
+          PROMPT: ${{ github.event.client_payload.prompt }}
+          STYLE: ${{ github.event.client_payload.style }}
+          DIALECT: ${{ github.event.client_payload.dialect }}
+          MOOD: ${{ github.event.client_payload.mood }}
+        run: python tools/tools
+      - name: حفظ النتيجة في الريبو
+        if: always()
+        run: |
+          git config user.name "songs-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add lyrics
+          git diff --cached --quiet || git commit -m "lyrics: ${{ github.event.client_payload.job }}"
+          git push || echo "push فشل — النتيجة في اللوج"
