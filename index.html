@@ -165,6 +165,19 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 
   <!-- ============ BUILD ============ -->
   <section class="view on" id="view-build">
+    <div class="card" id="aiCard">
+      <h2>ولّد كلمات بالذكاء الاصطناعي</h2>
+      <p class="sub">اكتب فكرة أو إحساس، واختار النوع واللهجة والمزاج من تحت، وهيطلعلك أغنية كاملة بالتاجات.</p>
+      <textarea id="aiPrompt" rows="3" placeholder="مثال: شاب مصري بيشتغل ويحلم يسافر" style="margin-top:8px"></textarea>
+      <div class="row" style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="btnGen" style="flex:1">ولّد كلمات</button>
+        <button class="btn ghost" id="btnCopyAll" style="flex:1">نسخ الكلمات</button>
+      </div>
+      <p class="sub" id="genStatus" style="margin-top:10px;min-height:18px"></p>
+      <p class="sub" id="genNote" style="color:var(--gold);margin:0"></p>
+      <a class="btn ghost small" id="btnSuno" href="https://suno.com/s/mlm5L35JI4RRzy7r" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px">افتح Suno</a>
+    </div>
+
     <div class="card">
       <div class="label">اسم الأغنية</div>
       <input type="text" id="songTitle" placeholder="مثال: متحصن" style="margin-top:8px">
@@ -344,5 +357,69 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
 <script src="https://tahmaamin333-crypto.github.io/site-counter/c.js" data-site="تطبيق الأغاني" defer></script>
+
+<script>
+(function(){
+  var E = "https://script.google.com/macros/s/AKfycbxXU80lVXwTwo-H3DHtJT7N6oR9KR2FKYWMT8RmouMQl-Lh8ReHtnHlZ4nA08MsR1RV/exec";
+  function $(id){ return document.getElementById(id); }
+  function sel(rowId){
+    var b = document.querySelector("#" + rowId + " .chip.on");
+    return b ? b.textContent.trim() : "";
+  }
+  function setStatus(s){ $("genStatus").textContent = s || ""; }
+  async function api(q){
+    var r = await fetch(E + q + "&t=" + Date.now());
+    return r.json();
+  }
+  var btn = $("btnGen");
+  if(btn){
+    btn.onclick = async function(){
+      var p = ($("aiPrompt").value || "").trim();
+      if(p.length < 3){ setStatus("اكتب فكرة الأول"); return; }
+      btn.disabled = true;
+      $("genNote").textContent = "";
+      setStatus("بجهّز الكلمات… ممكن تاخد دقيقة");
+      try{
+        var start = await api("?action=lyrics&prompt=" + encodeURIComponent(p)
+          + "&style=" + encodeURIComponent(sel("chipsGenre"))
+          + "&dialect=" + encodeURIComponent(sel("chipsDialect"))
+          + "&mood=" + encodeURIComponent(sel("chipsMood")));
+        if(!start.ok) throw new Error(start.error || "فشل الإطلاق");
+        var data = null;
+        for(var i = 0; i < 60; i++){
+          await new Promise(function(r){ setTimeout(r, 4000); });
+          var res = await api("?action=lyricsResult&job=" + start.job);
+          if(res.done){ data = res.data; break; }
+          setStatus("بجهّز الكلمات… (" + ((i + 1) * 4) + " ثانية)");
+        }
+        if(!data) throw new Error("خد وقت أطول من المتوقع، جرّب تاني");
+        if(data.error) throw new Error(String(data.error).slice(0, 220));
+        var ly = $("lyrics");
+        ly.value = data.lyrics || "";
+        ly.dispatchEvent(new Event("input", {bubbles:true}));
+        if(data.title){
+          var st = $("songTitle");
+          st.value = data.title;
+          st.dispatchEvent(new Event("input", {bubbles:true}));
+        }
+        $("genNote").textContent = data.note || "";
+        setStatus("تم — الكلمات اتحطت في المحرر تحت");
+      }catch(e){
+        setStatus("مشكلة: " + (e && e.message ? e.message : e));
+      }finally{
+        btn.disabled = false;
+      }
+    };
+  }
+  var cp = $("btnCopyAll");
+  if(cp){
+    cp.onclick = async function(){
+      try{ await navigator.clipboard.writeText($("lyrics").value); setStatus("الكلمات اتنسخت"); }
+      catch(e){ setStatus("النسخ محتاج إذن من المتصفح"); }
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
