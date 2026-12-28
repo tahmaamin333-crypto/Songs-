@@ -1,5 +1,22 @@
 name: lyrics
 on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'معرف المهمة'
+        required: true
+      prompt:
+        description: 'الفكرة'
+        required: true
+      style:
+        description: 'النوع'
+        required: false
+      dialect:
+        description: 'اللهجة'
+        required: false
+      mood:
+        description: 'المزاج'
+        required: false
   repository_dispatch:
     types: [lyrics]
 
@@ -22,11 +39,11 @@ jobs:
       - name: توليد الكلمات من Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          JOB: ${{ github.event.client_payload.job }}
-          PROMPT: ${{ github.event.client_payload.prompt }}
-          STYLE: ${{ github.event.client_payload.style }}
-          DIALECT: ${{ github.event.client_payload.dialect }}
-          MOOD: ${{ github.event.client_payload.mood }}
+          JOB: ${{ github.event.inputs.job || github.event.client_payload.job }}
+          PROMPT: ${{ github.event.inputs.prompt || github.event.client_payload.prompt }}
+          STYLE: ${{ github.event.inputs.style || github.event.client_payload.style }}
+          DIALECT: ${{ github.event.inputs.dialect || github.event.client_payload.dialect }}
+          MOOD: ${{ github.event.inputs.mood || github.event.client_payload.mood }}
         run: python tools/tools
       - name: حفظ النتيجة في الريبو
         if: always()
@@ -34,5 +51,5 @@ jobs:
           git config user.name "songs-bot"
           git config user.email "bot@users.noreply.github.com"
           git add lyrics
-          git diff --cached --quiet || git commit -m "lyrics: ${{ github.event.client_payload.job }}"
+          git diff --cached --quiet || git commit -m "lyrics: ${{ github.event.inputs.job || github.event.client_payload.job }}"
           git push || echo "push فشل — النتيجة في اللوج"
